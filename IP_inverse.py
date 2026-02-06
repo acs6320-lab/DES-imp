@@ -19,4 +19,7 @@ def permute(bits):
     :param bits: 64 bits
     :return: 64-bits IPinverse(bits)
     """
-    return "0" * 64
+    flat_table = [bit_pos for row in FINAL_PERMUTATION for bit_pos in row]
+    permuted_bits = "".join(bits[pos - 1] for pos in flat_table)
+    
+    return permuted_bits

@@ -81,7 +81,18 @@ def rounds(input, subkeys):
     :param subkeys: an array of 16 subkeys
     :return: a 64-bit string that will be fed into the final IP.
     """
-    return "0" * 64
+    left = input[:32]
+    right = input[32:]
+
+    for i in range(16):
+        f_output = F_function(right, subkeys[i])
+        new_right = xor(left, f_output)
+        
+        left = right
+        right = new_right
+
+    result = right + left
+    return result
 
 
 def F_function(r, subkey):
@@ -95,7 +106,11 @@ def F_function(r, subkey):
     :param key: - 48-bit subkey used for this round
     :return: a 32-bit string
     """
-    return "0" * 32
+    expanded_r = expand(r)
+    xored = xor(expanded_r, subkey)
+    substituted = substitute(xored)
+    permuted = permute(substituted)
+    return permuted
 
 
 def expand(r):
@@ -105,7 +120,16 @@ def expand(r):
     :param r: a 32-bit string
     :return: a 48-bit string
     """
-    return "0" * 48
+    #print(f"DEBUG: '{r}' | Length: {len(r)}")
+    expanded_r = ""
+    # Iterate through each row in the 2D EXPANSION table
+    for row in EXPANSION:
+        for bit_index in row:
+            # bit_index is 1-based (from the DES standard), 
+            # so we subtract 1 to get the 0-based Python index.
+            expanded_r += r[bit_index - 1]
+    #print(len(expanded_r), type(expanded_r))
+    return expanded_r
 
 
 def xor(input1, input2):
@@ -116,7 +140,8 @@ def xor(input1, input2):
     :param input2: - subkey
     :return: input1 xor input2
     """
-    return "0" * 48
+    xored = "".join(str(int(a) ^ int(b)) for a, b in zip(input1, input2))
+    return xored
 
 
 def substitute(input):
@@ -127,7 +152,19 @@ def substitute(input):
     :param input: 48 output bits of Step 2
     :return: a 32-bit combined outputs of the S-boxes
     """
-    return "0" * 32
+    result = ""
+    for i in range(8):
+        block = input[i*6 : (i+1)*6]
+        
+        row = int(block[0] + block[5], 2)
+        
+        col = int(block[1:5], 2)
+        
+        val = S_BOXES[i][row][col]
+        
+        result += bin(val)[2:].zfill(4)
+        
+    return result
 
 
 def permute(input):
@@ -137,4 +174,12 @@ def permute(input):
     :param input: - 32-bit string to feed into the P permutation table
     :return: a 32-bit output of the F function
     """
-    return "0" * 32
+    if len(input) < 32:
+        input = input.zfill(32)
+
+    result = ""
+    for row in PERMUTATION:
+        for bit_pos in row:
+            result += input[bit_pos - 1]
+            
+    return result

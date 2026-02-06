@@ -32,10 +32,10 @@ def main():
     y = DES.encrypt(x, key)
 
     print("ciphertext:", y)
-    # assert y == "1101001111100010001000011001111011010111100110110111111000000111"
+    assert y == "1101001111100010001000011001111011010111100110110111111000000111"
 
     decrypted = DES.decrypt(y, key)
-    # assert decrypted == x
+    assert decrypted == x
 
     after(decrypted)
 

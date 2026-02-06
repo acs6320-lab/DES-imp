@@ -23,4 +23,13 @@ def permute(bits):
     :param bits: a String of 64 bits
     :return: permuted string of 64 bits
     """
-    return "0" * 64
+    flat_table = [bit_pos for row in INITIAL_PERMUTATION for bit_pos in row]
+    
+    permuted_bits = ""
+    
+    for position in flat_table:
+        permuted_bits += bits[position - 1]
+        
+    return permuted_bits
+
+

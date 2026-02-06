@@ -14,6 +14,12 @@ def encrypt_with_subkeys(x, subkeys):
     output = IP_inverse.permute(output)
     return output
 
+def decrypt_with_subkeys(x, subkeys):
+    output = IP.permute(x)
+    output = Rounds.rounds(output, subkeys)
+    output = IP_inverse.permute(output)
+    return output
+
 
 def encrypt(x, key):
     """
@@ -22,6 +28,7 @@ def encrypt(x, key):
     :param key: 64-bit key
     :return: 64-bit encrypted text
     """
+
     subkeys = Key_schedule.generate_subkeys_encryption(key)
     return encrypt_with_subkeys(x, subkeys)
 
@@ -29,8 +36,10 @@ def encrypt(x, key):
 def decrypt(y, key):
     """
     DES decryption algorithm
-    :param y: 64-bit ciphertextå
+    :param y: 64-bit ciphertext
     :param key: 64-bit key
     :return: 64-bit decrypted text
     """
-    return "0" * 64
+
+    subkeys = Key_schedule.generate_subkeys_decryption(key)
+    return decrypt_with_subkeys(y, subkeys)
